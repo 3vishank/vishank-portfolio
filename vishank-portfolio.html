@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vishank Kumar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --white: #ffffff;
+    --black: #000000;
+    --gray: #999999;
+    --light-gray: #e8e8e8;
+    --font: 'Geist', sans-serif;
+    --col-l: 340px;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--font);
+    font-size: 15px;
+    overflow: hidden;
+  }
+
+  #app { display: flex; width: 100vw; height: 100vh; }
+
+  /* ── LEFT FIXED COLUMN ── */
+  #left {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--col-l);
+    height: 100vh;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    background: var(--white);
+  }
+
+  .site-name {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.3;
+    margin-bottom: 22px;
+    cursor: pointer;
+  }
+  .site-name:hover { opacity: 0.55; }
+
+  nav { margin-bottom: 18px; }
+  nav a {
+    display: block;
+    font-size: 15px;
+    text-decoration: none;
+    color: var(--black);
+    line-height: 1.55;
+    cursor: pointer;
+  }
+  nav a:hover { opacity: 0.5; }
+
+  .section-label {
+    font-size: 15px;
+    color: var(--gray);
+    margin-bottom: 4px;
+  }
+
+  .proj-nav-list { list-style: none; }
+  .proj-nav-list li {
+    font-size: 15px;
+    line-height: 1.6;
+    cursor: pointer;
+    display: flex;
+    gap: 5px;
+  }
+  .proj-nav-list li:hover { opacity: 0.5; }
+  .proj-nav-list li.active .pname { font-style: italic; }
+  .pnum { min-width: 26px; }
+
+  .copyright {
+    font-size: 13px;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  /* ── RIGHT SIDE ── */
+  #right {
+    margin-left: var(--col-l);
+    width: calc(100vw - var(--col-l));
+    height: 100vh;
+    display: flex;
+    position: relative;
+  }
+
+  /* Title bar — only visible on project view */
+  #ptbar {
+    position: fixed;
+    top: 0;
+    left: var(--col-l);
+    width: calc(100vw - var(--col-l));
+    padding: 22px 26px 10px 20px;
+    background: var(--white);
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    border-bottom: 1px solid transparent;
+  }
+  #ptbar.on {
+    opacity: 1;
+    pointer-events: all;
+    border-bottom-color: var(--light-gray);
+  }
+  #ptbar-title { font-size: 15px; }
+  #ptbar-meta { font-size: 15px; color: var(--gray); font-style: italic; }
+  #ptbar-index { font-size: 15px; cursor: pointer; }
+  #ptbar-index:hover { opacity: 0.5; }
+
+  /* Center pane — full width on home, half width on project */
+  #cpane {
+    height: 100vh;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 22px 18px 80px 20px;
+    border-left: 1px solid var(--light-gray);
+  }
+  #cpane::-webkit-scrollbar { display: none; }
+
+  /* Detail pane — hidden on home, shown on project */
+  #dpane {
+    width: 50%;
+    flex-shrink: 0;
+    height: 100vh;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 22px 26px 80px 18px;
+    border-left: 1px solid var(--light-gray);
+  }
+  #dpane::-webkit-scrollbar { display: none; }
+
+  /* Home state: cpane full width, dpane hidden */
+  #right.home #cpane { width: 100%; }
+  #right.home #dpane { display: none; }
+
+  /* Project state: cpane and dpane each 50% */
+  #right.project #cpane { width: 50%; }
+  #right.project #dpane { display: block; }
+
+  /* Image blocks */
+  .img-block { margin-bottom: 18px; }
+  .img-block img { width: 100%; display: block; min-height: 60px; background: var(--light-gray); }
+  .img-cap {
+    font-size: 10px;
+    color: var(--gray);
+    margin-top: 5px;
+    line-height: 1.45;
+  }
+
+  /* Placeholder */
+  .ph { width: 100%; padding-top: 65%; background: var(--light-gray); position: relative; }
+  .ph-label {
+    position: absolute;
+    bottom: 7px; left: 8px;
+    font-size: 9px;
+    color: #aaa;
+    line-height: 1.4;
+  }
+
+  /* Top spacer when ptbar is on */
+  .tspc { height: 60px; }
+
+  /* Project detail content */
+  .d-title { font-size: 15px; margin-bottom: 2px; }
+  .d-sub { font-size: 15px; color: var(--gray); font-style: italic; margin-bottom: 2px; }
+  .d-meta { font-size: 15px; margin-bottom: 18px; }
+  .d-meta em { color: var(--gray); font-style: italic; }
+  .d-para { font-size: 15px; line-height: 1.65; margin-bottom: 14px; color: #1a1a1a; }
+  .d-link { font-size: 15px; color: var(--black); text-decoration: none; }
+  .d-link:hover { opacity: 0.5; }
+
+  /* Home image blocks */
+  .h-block { margin-bottom: 26px; cursor: pointer; }
+  .h-img { overflow: hidden; }
+  .h-img img { width: 100%; display: block; transition: transform 0.35s ease; background: var(--light-gray); }
+  .h-block:hover .h-img img { transform: scale(1.025); }
+  .h-cap { font-size: 10px; color: var(--gray); margin-top: 5px; line-height: 1.4; }
+
+  /* INDEX overlay */
+  #iview {
+    display: none;
+    position: fixed;
+    top: 0; left: var(--col-l);
+    width: calc(100vw - var(--col-l));
+    height: 100vh;
+    background: var(--white);
+    z-index: 40;
+    overflow-y: scroll;
+    padding: 22px 26px 80px 20px;
+    border-left: 1px solid var(--light-gray);
+  }
+  #iview::-webkit-scrollbar { display: none; }
+  #iview.on { display: block; }
+
+  .i-close {
+    display: block; text-align: right;
+    font-size: 15px; cursor: pointer;
+    margin-bottom: 24px;
+    background: none; border: none;
+    color: var(--black); font-family: var(--font);
+  }
+  .i-close:hover { opacity: 0.5; }
+
+  .i-section { margin-bottom: 28px; border-top: 1px solid var(--light-gray); padding-top: 10px; }
+  .i-slabel { font-size: 15px; color: var(--gray); margin-bottom: 10px; }
+  .i-entry { font-size: 15px; line-height: 1.65; cursor: pointer; padding: 3px 0; }
+  .i-entry:hover { font-style: italic; }
+  .i-entry .ig { color: var(--gray); font-style: italic; }
+  .i-entry .iy { color: var(--gray); }
+
+  /* INFO overlay */
+  #infoview {
+    display: none;
+    position: fixed;
+    top: 0; left: var(--col-l);
+    width: calc(100vw - var(--col-l));
+    height: 100vh;
+    background: var(--white);
+    z-index: 40;
+    overflow-y: scroll;
+    padding: 22px 26px 80px 20px;
+    border-left: 1px solid var(--light-gray);
+  }
+  #infoview::-webkit-scrollbar { display: none; }
+  #infoview.on { display: block; }
+
+  .info-close {
+    display: block; text-align: right;
+    font-size: 15px; cursor: pointer;
+    margin-bottom: 24px;
+    background: none; border: none;
+    color: var(--black); font-family: var(--font);
+  }
+  .info-close:hover { opacity: 0.5; }
+
+  .info-hl { font-size: 15px; line-height: 1.65; max-width: 500px; margin-bottom: 20px; }
+  .info-p  { font-size: 15px; line-height: 1.65; max-width: 500px; margin-bottom: 14px; color: #222; }
+  .info-sec { border-top: 1px solid var(--light-gray); padding-top: 10px; margin-top: 22px; margin-bottom: 14px; font-size: 15px; color: var(--gray); }
+  .info-item { font-size: 15px; line-height: 1.65; margin-bottom: 14px; }
+  .info-item .ig { color: var(--gray); font-style: italic; }
+  .info-item a { color: inherit; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LEFT -->
+  <div id="left">
+    <div class="site-name" onclick="goHome()">Vishank Kumar<br>Motion Designer</div>
+
+    <nav>
+      <a onclick="openInfo()">Information</a>
+      <a href="mailto:3vishank@gmail.com">Email</a>
+      <a href="https://www.behance.net/3vishank" target="_blank">Behance</a>
+    </nav>
+
+    <div class="section-label">Selected</div>
+    <ul class="proj-nav-list" id="pnav">
+      <li id="pn0" onclick="sel(0)"><span class="pnum">1.</span><span class="pname">Casetify — Motion Promos</span></li>
+      <li id="pn1" onclick="sel(1)"><span class="pnum">2.</span><span class="pname">CRED — Product Motion</span></li>
+      <li id="pn2" onclick="sel(2)"><span class="pnum">3.</span><span class="pname">Adidas — Campaign Films</span></li>
+      <li id="pn3" onclick="sel(3)"><span class="pnum">4.</span><span class="pname">Phantom — Display Typeface</span></li>
+      <li id="pn4" onclick="sel(4)"><span class="pnum">5.</span><span class="pname">World Economic Forum</span></li>
+      <li id="pn5" onclick="sel(5)"><span class="pnum">6.</span><span class="pname">The Chainsmokers — Closer</span></li>
+    </ul>
+
+    <div class="copyright">©2025 Vishank Kumar</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div id="right" class="home">
+    <div id="ptbar">
+      <div>
+        <div id="ptbar-title"></div>
+        <div id="ptbar-meta"></div>
+      </div>
+      <div id="ptbar-index" onclick="openIndex()">Index</div>
+    </div>
+    <div id="cpane"></div>
+    <div id="dpane"></div>
+  </div>
+
+  <!-- INDEX -->
+  <div id="iview">
+    <button class="i-close" onclick="closeIndex()">Index</button>
+    <div class="i-section">
+      <div class="i-slabel">Selected Work</div>
+      <div class="i-entry" onclick="sel(0);closeIndex()">Casetify — Motion Promos<br><span class="ig">Motion Design, Brand</span><br><span class="iy">2022</span></div>
+      <div class="i-entry" onclick="sel(1);closeIndex()">CRED — Product Motion<br><span class="ig">UI Motion, Product</span><br><span class="iy">2021</span></div>
+      <div class="i-entry" onclick="sel(2);closeIndex()">Adidas — Campaign Films<br><span class="ig">Motion Design, Advertising</span><br><span class="iy">2020</span></div>
+      <div class="i-entry" onclick="sel(3);closeIndex()">Phantom — Display Typeface<br><span class="ig">Type Design, Visual Identity</span><br><span class="iy">2022</span></div>
+      <div class="i-entry" onclick="sel(4);closeIndex()">World Economic Forum<br><span class="ig">Motion, Editorial Direction</span><br><span class="iy">2019</span></div>
+      <div class="i-entry" onclick="sel(5);closeIndex()">The Chainsmokers — Closer<br><span class="ig">Kinetic Typography, Music</span><br><span class="iy">2016</span></div>
+    </div>
+    <div class="i-section">
+      <div class="i-slabel">Clients</div>
+      <div class="i-entry">Adidas</div>
+      <div class="i-entry">Budweiser</div>
+      <div class="i-entry">CRED</div>
+      <div class="i-entry">Uniqlo</div>
+      <div class="i-entry">Amazon</div>
+      <div class="i-entry">Casetify</div>
+      <div class="i-entry">Times Internet</div>
+      <div class="i-entry">World Economic Forum</div>
+    </div>
+    <div class="i-section">
+      <div class="i-slabel">Employment</div>
+      <div class="i-entry">Freelance Motion Designer<br><span class="ig">Self-employed, New Delhi</span><br><span class="iy">(since 2017)</span></div>
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div id="infoview">
+    <button class="info-close" onclick="closeInfo()">Close</button>
+    <p class="info-hl">Hello and Namaste. My name is Vishank, I am a motion designer based in New Delhi. I have been designing and directing motion projects for 8 years.</p>
+    <p class="info-p">My work spans design, advertising, and product — where storytelling meets craft. I believe animation is a language. Every frame, every transition carries intent.</p>
+    <p class="info-p">My work blends rigorous design thinking with an obsessive attention to timing, rhythm, and emotion — to create visuals that move people, literally and figuratively.</p>
+    <div class="info-sec">Contact</div>
+    <div class="info-item">Email<br><span class="ig"><a href="mailto:3vishank@gmail.com">3vishank@gmail.com</a></span></div>
+    <div class="info-item">Behance<br><span class="ig"><a href="https://www.behance.net/3vishank" target="_blank">behance.net/3vishank</a></span></div>
+    <div class="info-item">Website<br><span class="ig"><a href="https://vishankkumar.com" target="_blank">vishankkumar.com</a></span></div>
+    <div class="info-sec">Skills</div>
+    <div class="info-item">After Effects, Cinema 4D<br><span class="ig">Motion Graphics, Kinetic Typography</span></div>
+    <div class="info-item">Brand Identity, Illustration<br><span class="ig">Storyboarding, Type Design</span></div>
+    <div class="info-sec">Based</div>
+    <div class="info-item">New Delhi, India</div>
+  </div>
+
+</div>
+
+<script>
+const P = [
+  {
+    title: 'Casetify — Motion Promos', sub: 'Motion Design, Brand',
+    meta: 'Publisher: Casetify', year: '2022',
+    imgs: [
+      { src: 'https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/8c1b31162826045.63d6e5f3cbb3c.gif', cap: '00–1\nCasetify Motion Promo\nVishank Kumar' },
+      { src: null, cap: '00–2\nProduct Animation\nVishank Kumar' },
+      { src: null, cap: '00–3\nBrand Campaign\nVishank Kumar' }
+    ],
+    desc: 'A series of motion design promos for Casetify — blending product close-ups with dynamic typography and brand-forward animation.\n\nThe campaign connected vibrant color play with the tactile energy of Casetify\'s cases. Received over 3,300 appreciations on Behance.',
+    link: 'https://www.behance.net/gallery/162826045/Casetify-Motion-Design'
+  },
+  {
+    title: 'CRED — Product Motion', sub: 'UI Motion, Product Design',
+    meta: 'Publisher: CRED', year: '2021',
+    imgs: [
+      { src: null, cap: '01–1\nCRED Product Motion\nVishank Kumar' },
+      { src: null, cap: '01–2\nUI Animation\nVishank Kumar' }
+    ],
+    desc: 'Product motion design for CRED — India\'s premium rewards platform. Work focused on translating the brand\'s sophisticated dark-mode aesthetic into fluid UI animations and transition systems.\n\nEvery motion detail was driven by the goal of feeling premium and intentional.',
+    link: 'https://www.behance.net/3vishank'
+  },
+  {
+    title: 'Adidas — Campaign Films', sub: 'Motion Design, Advertising',
+    meta: 'Publisher: Adidas', year: '2020',
+    imgs: [
+      { src: null, cap: '02–1\nAdidas Campaign\nVishank Kumar' },
+      { src: null, cap: '02–2\nProduct Reveal\nVishank Kumar' }
+    ],
+    desc: 'Motion work for Adidas exploring performance, athleticism, and brand energy. The campaign called for rapid-cut editing rhythms synced to product reveals.\n\nA visual language rooted in bold contrast and kinetic energy.',
+    link: 'https://www.behance.net/3vishank'
+  },
+  {
+    title: 'Phantom — Display Typeface', sub: 'Type Design, Visual Identity',
+    meta: 'Design: Vishank Kumar', year: '2022',
+    imgs: [
+      { src: null, cap: '03–1\nPhantom Display\nVishank Kumar' },
+      { src: null, cap: '03–2\nTypeface Specimen\nVishank Kumar' }
+    ],
+    desc: 'Phantom Display is an experimental display typeface specimen — a personal project exploring the intersection of lettering, motion, and editorial design.\n\nEach character is constructed with geometric precision, then animated to reveal its underlying architecture.',
+    link: 'https://www.behance.net/3vishank'
+  },
+  {
+    title: 'World Economic Forum', sub: 'Motion, Editorial Direction',
+    meta: 'Publisher: WEF Davos 2019', year: '2019',
+    imgs: [
+      { src: null, cap: '04–1\nWEF Davos 2019\nVishank Kumar' },
+      { src: null, cap: '04–2\nEditorial Motion\nVishank Kumar' }
+    ],
+    desc: 'Motion design explorations for the World Economic Forum\'s Davos 2019 event. The project involved creating animated editorial pieces that communicated complex global topics with visual clarity.\n\nNarrative impact through motion and typography.',
+    link: 'https://www.behance.net/3vishank'
+  },
+  {
+    title: 'The Chainsmokers — Closer', sub: 'Kinetic Typography, Music',
+    meta: 'Design: Vishank Kumar', year: '2016',
+    imgs: [
+      { src: null, cap: '05–1\nCloser — Kinetic Type\nVishank Kumar' },
+      { src: null, cap: '05–2\nLyrical Animation\nVishank Kumar' }
+    ],
+    desc: 'A lyrical kinetic typography piece set to The Chainsmokers\' "Closer" — an early project that established a love for the interplay between music, rhythm, and typographic motion.\n\nEvery word placement and timing decision was driven by the song\'s emotional arc.',
+    link: 'https://www.behance.net/3vishank'
+  }
+];
+
+function ph(cap) {
+  return `<div class="ph"><div class="ph-label">${cap.replace(/\n/g, '<br>')}</div></div>`;
+}
+
+function imgEl(img) {
+  if (!img.src) return ph(img.cap);
+  const fallback = ph(img.cap).replace(/`/g, '\\`');
+  return `<img src="${img.src}" alt="" loading="lazy" onerror="this.outerHTML=\`${fallback}\`">`;
+}
+
+function goHome() {
+  document.querySelectorAll('#pnav li').forEach(l => l.classList.remove('active'));
+  document.getElementById('ptbar').classList.remove('on');
+  document.getElementById('right').className = 'home';
+
+  const cp = document.getElementById('cpane');
+  const dp = document.getElementById('dpane');
+
+  cp.innerHTML = P.map((p, i) => `
+    <div class="h-block" onclick="sel(${i})">
+      <div class="h-img">${imgEl(p.imgs[0])}</div>
+      <div class="h-cap">${p.imgs[0].cap.replace(/\n/g, '<br>')}</div>
+    </div>
+  `).join('');
+
+  dp.innerHTML = '';
+  cp.scrollTop = 0;
+  cp.onscroll = null;
+  dp.onscroll = null;
+}
+
+function sel(i) {
+  const p = P[i];
+
+  document.querySelectorAll('#pnav li').forEach(l => l.classList.remove('active'));
+  document.getElementById('pn' + i).classList.add('active');
+  document.getElementById('right').className = 'project';
+
+  const bar = document.getElementById('ptbar');
+  bar.classList.add('on');
+  document.getElementById('ptbar-title').textContent = p.title;
+  document.getElementById('ptbar-meta').innerHTML = `<em>${p.sub}</em>`;
+
+  const cp = document.getElementById('cpane');
+  const dp = document.getElementById('dpane');
+
+  cp.innerHTML = '<div class="tspc"></div>' +
+    p.imgs.map(img =>
+      `<div class="img-block">${imgEl(img)}<div class="img-cap">${img.cap.replace(/\n/g, '<br>')}</div></div>`
+    ).join('');
+
+  const paras = p.desc.split('\n').filter(l => l.trim()).map(l => `<p class="d-para">${l}</p>`).join('');
+  dp.innerHTML = `<div class="tspc"></div>
+    <div class="d-title">${p.title}</div>
+    <div class="d-sub">${p.sub}</div>
+    <div class="d-meta">${p.meta.replace(/^(Publisher:|Design:)(.+)/, '$1 <em>$2</em>')}</div>
+    ${paras}
+    <a class="d-link" href="${p.link}" target="_blank">[View on Behance]</a>`;
+
+  cp.scrollTop = 0;
+  dp.scrollTop = 0;
+
+  let syncing = false;
+  cp.onscroll = () => {
+    if (syncing) return; syncing = true;
+    dp.scrollTop = (cp.scrollTop / Math.max(1, cp.scrollHeight - cp.clientHeight)) * (dp.scrollHeight - dp.clientHeight);
+    syncing = false;
+  };
+  dp.onscroll = () => {
+    if (syncing) return; syncing = true;
+    cp.scrollTop = (dp.scrollTop / Math.max(1, dp.scrollHeight - dp.clientHeight)) * (cp.scrollHeight - cp.clientHeight);
+    syncing = false;
+  };
+}
+
+function openIndex()  { document.getElementById('iview').classList.add('on'); }
+function closeIndex() { document.getElementById('iview').classList.remove('on'); }
+function openInfo()   { document.getElementById('infoview').classList.add('on'); }
+function closeInfo()  { document.getElementById('infoview').classList.remove('on'); }
+
+// Init
+goHome();
+</script>
+</body>
+</html>
